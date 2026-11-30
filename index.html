@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مار و پلهٔ عددهای صحیح | ریاضی هفتم</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{--violet:#6c5ce7;--green:#00b894;--yellow:#fdcb6e;--orange:#e17055;--cyan:#00cec9;--pink:#fd79a8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:Vazirmatn,'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#5f27cd 0%,#341f97 40%,#0984e3 100%);background-attachment:fixed;color:#fff;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 12% 18%,rgba(253,203,110,.22),transparent 42%),radial-gradient(circle at 88% 78%,rgba(0,206,201,.20),transparent 45%),radial-gradient(circle at 70% 12%,rgba(253,121,168,.18),transparent 40%);pointer-events:none;z-index:0}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+#screen-start{align-items:center;justify-content:center;padding:24px 16px 90px}
+.card{width:min(520px,100%);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);border-radius:28px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center;animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.logo{font-size:52px;line-height:1;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.card h1{margin:10px 0 6px;font-size:clamp(1.3rem,4.4vw,1.85rem);background:linear-gradient(90deg,#fdcb6e,#00cec9,#fd79a8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.sub{margin:0 0 22px;opacity:.9;font-size:.95rem}
+label{display:block;text-align:right;margin-bottom:14px;font-weight:700;font-size:.92rem}
+input,select{width:100%;margin-top:6px;padding:12px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.92);color:#2d1b69;font-family:inherit;font-size:1rem;font-weight:600;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--yellow);box-shadow:0 0 0 4px rgba(253,203,110,.28)}
+.btn{display:inline-block;width:100%;padding:14px 20px;border:none;border-radius:16px;font-family:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;color:#231942;background:linear-gradient(135deg,#fdcb6e,#fab1a0);box-shadow:0 8px 22px rgba(253,203,110,.4);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(253,203,110,.55)}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn:disabled{filter:grayscale(.6);opacity:.6;cursor:not-allowed;transform:none}
+.teacher{margin-top:20px;font-size:.85rem;opacity:.85;padding-top:14px;border-top:1px dashed rgba(255,255,255,.35)}
+.teacher b{color:var(--yellow)}
+#screen-game{padding:12px 12px 70px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:10px 16px;margin-bottom:12px;flex-wrap:wrap;backdrop-filter:blur(8px)}
+.who{font-weight:800;font-size:.95rem;line-height:1.35}
+.who small{display:block;font-weight:500;opacity:.8;font-size:.78rem}
+.score{display:flex;gap:14px;font-size:.9rem;font-weight:700}
+.score b{color:var(--yellow);font-size:1.05rem}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start;max-width:1000px;margin:0 auto}
+@media (max-width:880px){.game{grid-template-columns:1fr}}
+.board-wrap{width:100%;max-width:640px;margin:0 auto}
+.board{position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:4px;padding:8px;aspect-ratio:1/1;width:100%;direction:ltr;background:rgba(255,255,255,.16);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.25)}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:clamp(8px,1.55vw,13px);font-weight:800;color:#3b2a6b;background:#ffffff;transition:background .25s,transform .25s}
+.cell:nth-child(2n){background:#f0eeff}
+.cell.ladder{background:linear-gradient(135deg,#a8f5d4,#55efc4);color:#00624a}
+.cell.snake{background:linear-gradient(135deg,#ffc4d6,#fd79a8);color:#7a1040}
+.cell.goal{background:linear-gradient(135deg,#ffeaa7,#fdcb6e);color:#7a4b00;font-size:1.1em}
+.cell.ladder::after{content:'🪜';position:absolute;top:0;right:2px;font-size:.68em;opacity:.85}
+.cell.snake::after{content:'🐍';position:absolute;top:0;right:2px;font-size:.68em;opacity:.85}
+.cell.goal::after{content:'🏁';position:absolute;top:0;right:2px;font-size:.68em}
+.cell.pop{animation:cellPop .35s ease}
+@keyframes cellPop{0%{transform:scale(1)}50%{transform:scale(1.16)}100%{transform:scale(1)}}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#token{position:absolute;z-index:10;display:none;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#ffd166 45%,#ff9f1c 100%);border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 3px rgba(253,203,110,.35);font-size:11px;transition:left .22s ease,top .22s ease,width .2s,height .2s}
+.panel{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);border-radius:20px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+@media (max-width:880px){.panel{position:static}}
+.dice{width:88px;height:88px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;color:#3b2a6b;background:linear-gradient(160deg,#fff,#e8e3ff);border-radius:20px;box-shadow:0 8px 0 #b9b0e8,0 14px 26px rgba(0,0,0,.35);transition:transform .15s}
+.dice.rolling{animation:shake .16s infinite}
+@keyframes shake{0%{transform:rotate(-6deg) scale(1.03)}50%{transform:rotate(6deg) scale(.97)}100%{transform:rotate(-6deg) scale(1.03)}}
+.hint{font-size:.86rem;line-height:1.6;min-height:2.6em;background:rgba(0,0,0,.18);border-radius:12px;padding:8px 10px}
+.legend{font-size:.8rem;text-align:right;opacity:.92;display:flex;flex-direction:column;gap:6px}
+.legend div{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:4px;display:inline-block}
+.dot.green{background:linear-gradient(135deg,#a8f5d4,#55efc4)}
+.dot.red{background:linear-gradient(135deg,#ffc4d6,#fd79a8)}
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(18,8,45,.78);backdrop-filter:blur(5px)}
+.modal.show{display:flex}
+.modal-card{width:min(580px,100%);max-height:92vh;overflow:auto;background:linear-gradient(165deg,#ffffff,#f2eeff);color:#2d1b69;border-radius:26px;padding:22px;box-shadow:0 26px 70px rgba(0,0,0,.5);animation:pop .3s ease}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qtag{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;padding:5px 16px;border-radius:20px;font-size:.8rem;font-weight:800}
+.timer{font-weight:900;font-size:1.15rem;color:#00b894;background:#e8fff8;border-radius:12px;padding:3px 14px;min-width:60px;text-align:center}
+.bar{height:10px;background:#e6e1ff;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.bar-fill{height:100%;width:100%;border-radius:8px;transition:width 1s linear,background .4s;background:linear-gradient(90deg,#00b894,#00cec9)}
+.qtext{font-size:clamp(1.02rem,2.4vw,1.22rem);font-weight:800;line-height:1.85;margin:0 0 4px;text-align:center;background:#fff;border:2px dashed #d6cffd;border-radius:16px;padding:16px 12px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media (max-width:420px){.options{grid-template-columns:1fr}}
+.opt{padding:14px;border-radius:14px;border:2px solid #d6cffd;background:#fff;font-family:inherit;font-size:1.15rem;font-weight:900;color:#2d1b69;cursor:pointer;transition:.18s}
+.opt:hover:not(:disabled){background:#f0ecff;transform:translateY(-2px);border-color:#6c5ce7}
+.opt:disabled{cursor:default}
+.opt.correct{background:linear-gradient(135deg,#55efc4,#00b894);color:#fff;border-color:#00b894}
+.opt.wrong{background:linear-gradient(135deg,#ff9a9e,#e17055);color:#fff;border-color:#e17055}
+.feedback{text-align:center;font-weight:800;margin-top:14px;min-height:1.6em;font-size:1rem}
+.feedback.ok{color:#00b894}
+.feedback.no{color:#d63031}
+.toast{position:fixed;top:22px;left:50%;z-index:300;transform:translate(-50%,-140%);opacity:0;background:rgba(20,10,50,.94);color:#fff;padding:14px 26px;border-radius:16px;font-weight:800;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .38s cubic-bezier(.2,1.3,.5,1),opacity .3s;pointer-events:none;font-size:1rem;text-align:center;max-width:92vw}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.win-card{text-align:center}
+.trophy{font-size:64px;animation:bounce 1.4s infinite}
+.win-card h2{margin:8px 0;font-size:1.6rem;background:linear-gradient(90deg,#e17055,#fdcb6e,#00b894);-webkit-background-clip:text;background-clip:text;color:transparent}
+.win-stats{background:#f2eeff;border-radius:16px;padding:14px;margin:14px 0;font-weight:700;line-height:2}
+footer.fixed-teacher{position:fixed;bottom:0;left:0;right:0;z-index:50;text-align:center;font-size:.78rem;padding:8px;background:rgba(20,10,50,.55);backdrop-filter:blur(6px);color:#e8e3ff}
+footer.fixed-teacher b{color:#fdcb6e}
+</style>
+</head>
+<body>
+
+<section id="screen-start" class="screen active">
+  <div class="card">
+    <div class="logo">🎲</div>
+    <h1>مار و پلهٔ عددهای صحیح</h1>
+    <p class="sub">ریاضی پایهٔ هفتم -- فصل دوم: عددهای صحیح</p>
+    <form id="startForm">
+      <label>نام و نام خانوادگی
+        <input id="inName" type="text" value="هورام امین‌زاده" placeholder="نام و نام خانوادگی خود را بنویسید" required>
+      </label>
+      <label>نام مدرسه
+        <input id="inSchool" type="text" value="شاهد" placeholder="نام مدرسه" required>
+      </label>
+      <label>پایهٔ تحصیلی
+        <select id="inGrade">
+          <option value="هفتم" selected>هفتم</option>
+          <option value="هشتم">هشتم</option>
+          <option value="نهم">نهم</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">شروع بازی 🚀</button>
+    </form>
+    <div class="teacher">ویژهٔ <b>هورام امین‌زاده</b></div>
+  </div>
+</section>
+
+<section id="screen-game" class="screen">
+  <header class="topbar">
+    <div class="who">
+      <span id="hName">--</span>
+      <small id="hSchool">--</small>
+    </div>
+    <div class="score">
+      <span>✅ درست: <b id="sCorrect">۰</b></span>
+      <span>❌ نادرست: <b id="sWrong">۰</b></span>
+      <span>📍 خانه: <b id="sPos">۱</b></span>
+    </div>
+  </header>
+  <main class="game">
+    <div class="board-wrap">
+      <div id="board" class="board">
+        <svg id="lines" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="token" title="مهرهٔ شما">🙂</div>
+      </div>
+    </div>
+    <aside class="panel">
+      <div id="dice" class="dice">🎲</div>
+      <button id="rollBtn" class="btn" type="button">انداختن تاس 🎲</button>
+      <div class="hint" id="hint">برای شروع، دکمهٔ «انداختن تاس» را بزن. با هر تاس، یک سؤال از عددهای صحیح می‌آید!</div>
+      <div class="legend">
+        <div><span class="dot green"></span> نردبان: بالا می‌روی 🪜</div>
+        <div><span class="dot red"></span> مار: پایین می‌آیی 🐍</div>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<div id="qModal" class="modal">
+  <div class="modal-card">
+    <div class="qtop">
+      <span class="qtag">سؤال عددهای صحیح</span>
+      <span id="timer" class="timer">۷۵</span>
+    </div>
+    <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+    <p id="qText" class="qtext"></p>
+    <div id="options" class="options"></div>
+    <div id="qFeedback" class="feedback"></div>
+  </div>
+</div>
+
+<div id="winModal" class="modal">
+  <div class="modal-card win-card">
+    <div class="trophy">🏆</div>
+    <h2>آفرین! برنده شدی</h2>
+    <p id="winText" style="font-weight:700"></p>
+    <div class="win-stats" id="winStats"></div>
+    <button class="btn" type="button" onclick="location.reload()">بازی دوباره 🔄</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer class="fixed-teacher">ویژهٔ <b>هورام امین‌زاده</b></footer>
+
+<script>
+const faDigits = '۰۱۲۳۴۵۶۷۸۹';
+function toFa(s){ return String(s).replace(/[0-9]/g, d => faDigits[+d]).replace(/-/g,'−'); }
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+let actx = null;
+function playTone(freq, dur=0.16, type='sine'){
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.10, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+
+const generators = [
+  () => { const a = ri(13,89), b = ri(11,89);
+    return { q:`${a} + ${b} = ؟`, a: a+b, time:75 }; },
+  () => { const a = ri(6,60), b = ri(6,60);
+    return { q:`(${-a}) + (${-b}) = ؟`, a: -(a+b), time:75 }; },
+  () => { const a = ri(30,95), b = ri(6,29);
+    return { q:`${a} - ${b} = ؟`, a: a-b, time:75 }; },
+  () => { const a = ri(6,50), b = ri(6,50);
+    return { q:`(${-a}) - (${-b}) = ؟`, a: -a+b, time:75 }; },
+  () => { const a = ri(10,80), b = ri(10,80);
+    return Math.random() < .5
+      ? { q:`${a} + (${-b}) = ؟`, a: a-b, time:75 }
+      : { q:`(${-a}) + ${b} = ؟`, a: -a+b, time:75 }; },
+  () => { const a = ri(6,60), b = ri(6,60);
+    return Math.random() < .5
+      ? { q:`${a} - (${-b}) = ؟`, a: a+b, time:75 }
+      : { q:`(${-a}) - ${b} = ؟`, a: -a-b, time:75 }; },
+  () => { const a = ri(2,12), b = ri(2,12);
+    const sa = Math.random() < .5, sb = Math.random() < .5;
+    return {
+      q:`${sa ? `(${-a})` : a} × ${sb ? `(${-b})` : b} = ؟`,
+      a: (sa ? -a : a) * (sb ? -b : b), time:75
+    }; },
+  () => { const a = ri(2,12), b = ri(2,9);
+    const sa = Math.random() < .5, sb = Math.random() < .5;
+    const prod = a*b;
+    const num = sa ? -prod : prod, den = sb ? -b : b;
+    return {
+      q:`${sa ? `(${-prod})` : prod} ÷ ${sb ? `(${-b})` : b} = ؟`,
+      a: num / den, time:75
+    }; },
+  () => { const t = ri(3,15), up = ri(5,20);
+    return { q:`دمای هوای شهر اردبیل در ساعت ۶ صبح ${-t} درجهٔ سانتی‌گراد بود. اگر تا ظهر ${up} درجه افزایش یابد، دمای هوا در ظهر چند درجه است؟`,
+             a: -t+up, time:100 }; },
+  () => { const t = ri(2,9), dn = ri(4,14);
+    return { q:`دمای هوای یک شهر ${t} درجهٔ سانتی‌گراد است. اگر دما ${dn} درجه کاهش یابد، دمای جدید چند درجه می‌شود؟`,
+             a: t-dn, time:100 }; },
+  () => { const a = ri(5,18), b = ri(3,15);
+    return { q:`دمای هوای تهران ${a} درجه و دمای هوای همدان ${-b} درجهٔ سانتی‌گراد است. اختلاف دمای این دو شهر چند درجه است؟`,
+             a: a+b, time:100 }; },
+  () => { const f = ri(2,6), up = ri(4,12);
+    return { q:`آسانسوری در طبقهٔ ${-f} (پایین‌تر از همکف) است و ${up} طبقه بالا می‌رود. اکنون در چه طبقه‌ای است؟ (همکف طبقهٔ صفر است)`,
+             a: -f+up, time:100 }; },
+  () => { const f = ri(1,5), dn = ri(3,9);
+    return { q:`آسانسوری در طبقهٔ ${f} است و ${dn} طبقه پایین می‌آید. اکنون در چه طبقه‌ای است؟ (همکف طبقهٔ صفر است)`,
+             a: f-dn, time:100 }; },
+  () => { const a = ri(3,9)*100, b = ri(3,9)*100;
+    return { q:`موجودی حساب بانکی شخصی ${a} هزار تومان بود. او ${b} هزار تومان برداشت کرد. موجودی حساب او چند هزار تومان شد؟`,
+             a: a-b, time:100 }; },
+  () => { const a = ri(2,6), b = ri(3,7);
+    return { q:`دمای هوا در هر ساعت ${-a} درجه تغییر می‌کند. پس از ${b} ساعت، دمای هوا در مجموع چند درجه تغییر می‌کند؟`,
+             a: -a*b, time:100 }; },
+  () => { const a = ri(2,9), b = ri(2,9), c = ri(2,20);
+    return { q:`(${-a}) × ${b} + ${c} = ؟`, a: -a*b+c, time:100 }; },
+  () => { const a = ri(2,9), b = ri(2,9), c = ri(2,15);
+    return { q:`${a*b} ÷ (${-b}) + ${c} = ؟`, a: -a+c, time:100 }; },
+  () => { const a = ri(5,25), b = ri(3,18), c = ri(4,20);
+    return { q:`${a} - (${-b}) - ${c} = ؟`, a: a+b-c, time:100 }; },
+  () => { const a = ri(2,8), b = ri(2,8), c = ri(3,20);
+    return { q:`(${-a}) × (${-b}) - ${c} = ؟`, a: a*b-c, time:100 }; },
+  () => { const a = ri(2,9), b = ri(2,9), c = ri(2,9);
+    return { q:`(${-a}) + ${b} × (${-c}) = ؟`, a: -a - b*c, time:100 }; }
+];
+
+function makeQuestion(){
+  const q = pick(generators)();
+  if(!q.time) q.time = 75;
+  return q;
+}
+
+function makeOptions(ans){
+  const set = new Set([ans]);
+  const cands = [];
+  if(ans !== 0) cands.push(-ans);
+  [1,-1,2,-2,3,-3,4,-4,5,-5,10,-10,6,-6].forEach(d => cands.push(ans+d));
+  shuffle(cands);
+  for(const c of cands){
+    if(set.size >= 4) break;
+    set.add(c);
+  }
+  let extra = 1;
+  while(set.size < 4){ set.add(ans + (11*extra)); extra++; }
+  return shuffle([...set]);
+}
+
+const LADDERS = { 2:23, 8:34, 20:77, 32:68, 41:79, 51:67, 74:88, 82:100 };
+const SNAKES  = { 29:9, 38:15, 47:5, 53:33, 62:19, 71:50, 86:54, 92:60, 97:87 };
+
+const boardEl  = document.getElementById('board');
+const linesEl  = document.getElementById('lines');
+const tokenEl  = document.getElementById('token');
+let cellEls = {};
+
+function buildBoard(){
+  [...boardEl.querySelectorAll('.cell')].forEach(c => c.remove());
+  cellEls = {};
+  for(let n = 1; n <= 100; n++){
+    const rowFromBottom = Math.floor((n-1)/10);
+    const idx = (n-1) % 10;
+    const col = (rowFromBottom % 2 === 0) ? idx+1 : 10-idx;
+    const row = 10 - rowFromBottom;
+    const c = document.createElement('div');
+    c.className = 'cell';
+    c.style.gridRow = row;
+    c.style.gridColumn = col;
+    c.dataset.n = n;
+    c.textContent = toFa(n);
+    if(LADDERS[n]) c.classList.add('ladder');
+    if(SNAKES[n])  c.classList.add('snake');
+    if(n === 100)  c.classList.add('goal');
+    cellEls[n] = c;
+    boardEl.appendChild(c);
+  }
+}
+
+function cellCenter(n){
+  const el = cellEls[n];
+  if(!el) return {x:0,y:0};
+  const br = boardEl.getBoundingClientRect();
+  const r  = el.getBoundingClientRect();
+  return { x: r.left - br.left + r.width/2, y: r.top - br.top + r.height/2 };
+}
+
+function drawLines(){
+  const br = boardEl.getBoundingClientRect();
+  if(br.width === 0) return;
+  linesEl.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`);
+  linesEl.innerHTML = '';
+  const mk = (tag, attrs) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    linesEl.appendChild(e);
+    return e;
+  };
+  const curve = (a, b, bend) => {
+    const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const len = Math.hypot(dx,dy) || 1;
+    const nx = -dy/len, ny = dx/len;
+    const off = len * bend;
+    return `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${(mx+nx*off).toFixed(1)},${(my+ny*off).toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+  };
+  Object.keys(LADDERS).forEach(k => {
+    const from = +k, to = LADDERS[k];
+    const a = cellCenter(from), b = cellCenter(to);
+    mk('path', { d: curve(a,b,0.10), fill:'none', stroke:'#00b894', 'stroke-width':5, 'stroke-linecap':'round', opacity:.85 });
+    mk('path', { d: curve(a,b,0.10), fill:'none', stroke:'#ffffff', 'stroke-width':2, 'stroke-dasharray':'6 8', 'stroke-linecap':'round', opacity:.9 });
+  });
+  Object.keys(SNAKES).forEach((k,i) => {
+    const from = +k, to = SNAKES[k];
+    const a = cellCenter(from), b = cellCenter(to);
+    const bend = (i % 2 === 0) ? 0.26 : -0.26;
+    mk('path', { d: curve(a,b,bend), fill:'none', stroke:'#e84393', 'stroke-width':7, 'stroke-linecap':'round', opacity:.75 });
+    mk('path', { d: curve(a,b,bend), fill:'none', stroke:'#ffffff', 'stroke-width':2.5, 'stroke-dasharray':'3 9', 'stroke-linecap':'round', opacity:.95 });
+  });
+}
+
+function placeToken(){
+  const n = Math.min(Math.max(state.pos,1), 100);
+  const el = cellEls[n];
+  if(!el){ tokenEl.style.display = 'none'; return; }
+  const br = boardEl.getBoundingClientRect();
+  const r  = el.getBoundingClientRect();
+  const size = Math.max(16, r.width * 0.62);
+  tokenEl.style.display = 'flex';
+  tokenEl.style.width  = size + 'px';
+  tokenEl.style.height = size + 'px';
+  tokenEl.style.left = (r.left - br.left + r.width/2  - size/2) + 'px';
+  tokenEl.style.top  = (r.top  - br.top  + r.height/2 - size/2) + 'px';
+}
+
+const state = {
+  name:'', school:'', grade:'هفتم',
+  pos: 1, correct: 0, wrong: 0,
+  busy: false, finished: false
+};
+
+const startForm = document.getElementById('startForm');
+const inName    = document.getElementById('inName');
+const inSchool  = document.getElementById('inSchool');
+const inGrade   = document.getElementById('inGrade');
+const scrStart  = document.getElementById('screen-start');
+const scrGame   = document.getElementById('screen-game');
+const hName     = document.getElementById('hName');
+const hSchool   = document.getElementById('hSchool');
+const sCorrect  = document.getElementById('sCorrect');
+const sWrong    = document.getElementById('sWrong');
+const sPos      = document.getElementById('sPos');
+const diceEl    = document.getElementById('dice');
+const rollBtn   = document.getElementById('rollBtn');
+const hintEl    = document.getElementById('hint');
+const toastEl   = document.getElementById('toast');
+const qModal    = document.getElementById('qModal');
+const qText     = document.getElementById('qText');
+const optionsEl = document.getElementById('options');
+const fbEl      = document.getElementById('qFeedback');
+const timerEl   = document.getElementById('timer');
+const barFill   = document.getElementById('barFill');
+const winModal  = document.getElementById('winModal');
+const winText   = document.getElementById('winText');
+const winStats  = document.getElementById('winStats');
+
+startForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const nm = inName.value.trim();
+  const sc = inSchool.value.trim();
+  if(!nm){ inName.focus(); inName.style.borderColor = '#e17055'; return; }
+  if(!sc){ inSchool.focus(); inSchool.style.borderColor = '#e17055'; return; }
+  state.name   = nm;
+  state.school = sc;
+  state.grade  = inGrade.value;
+  hName.textContent   = nm;
+  hSchool.textContent = `${sc} -- پایهٔ ${inGrade.value}`;
+  scrStart.classList.remove('active');
+  scrGame.classList.add('active');
+  buildBoard();
+  requestAnimationFrame(() => { drawLines(); placeToken(); });
+  updateStats();
+  playTone(660, .1);
+  playTone(880, .12);
+});
+
+function updateStats(){
+  sCorrect.textContent = toFa(state.correct);
+  sWrong.textContent   = toFa(state.wrong);
+  sPos.textContent     = toFa(Math.min(state.pos,100));
+}
+
+let toastTimer = null;
+function showToast(msg, ms = 2200){
+  toastEl.innerHTML = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+}
+
+function askQuestion(q){
+  return new Promise(resolve => {
+    let done = false;
+    const total = q.time || 75;
+    let left = total;
+
+    qText.textContent = toFa(q.q);
+    optionsEl.innerHTML = '';
+    fbEl.textContent = '';
+    fbEl.className = 'feedback';
+    timerEl.textContent = toFa(left);
+    timerEl.style.color = '#00b894';
+    barFill.style.width = '100%';
+    barFill.style.background = 'linear-gradient(90deg,#00b894,#00cec9)';
+
+    const opts = makeOptions(q.a);
+    const btns = opts.map(v => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.textContent = toFa(v);
+      b.addEventListener('click', () => choose(v, b));
+      optionsEl.appendChild(b);
+      return b;
+    });
+
+    qModal.classList.add('show');
+
+    const tick = setInterval(() => {
+      left--;
+      timerEl.textContent = toFa(Math.max(left, 0));
+      barFill.style.width = Math.max(0, (left / total) * 100) + '%';
+      if(left <= 20){
+        barFill.style.background = 'linear-gradient(90deg,#e17055,#d63031)';
+        timerEl.style.color = '#d63031';
+      }
+      if(left <= 0){
+        clearInterval(tick);
+        choose(null, null);
+      }
+    }, 1000);
+
+    function choose(v, btn){
+      if(done) return;
+      done = true;
+      clearInterval(tick);
+      btns.forEach(b => b.disabled = true);
+      const isCorrect = (v === q.a);
+      if(isCorrect){
+        btn.classList.add('correct');
+        fbEl.className = 'feedback ok';
+        fbEl.textContent = '✅ آفرین! پاسخ درست بود.';
+        playTone(880, .12); setTimeout(()=>playTone(1170,.14), 110);
+        setTimeout(() => { qModal.classList.remove('show'); resolve(true); }, 1000);
+      } else {
+        if(btn) btn.classList.add('wrong');
+        opts.forEach((val, i) => { if(val === q.a) btns[i].classList.add('correct'); });
+        fbEl.className = 'feedback no';
+        fbEl.textContent = (v === null)
+          ? '⏰ زمان تمام شد! پاسخ درست: ' + toFa(q.a)
+          : '❌ پاسخ درست نبود. جواب صحیح: ' + toFa(q.a);
+        playTone(200, .22, 'sawtooth');
+        setTimeout(() => { qModal.classList.remove('show'); resolve(false); }, 1900);
+      }
+    }
+  });
+}
+
+async function moveBy(steps){
+  for(let i = 0; i < steps; i++){
+    if(state.pos >= 100) break;
+    state.pos++;
+    placeToken();
+    if(cellEls[state.pos]){
+      cellEls[state.pos].classList.add('pop');
+      setTimeout(n => cellEls[n] && cellEls[n].classList.remove('pop'), 400, state.pos);
+    }
+    playTone(520 + i*40, .06, 'triangle');
+    updateStats();
+    await sleep(190);
+  }
+  await sleep(220);
+
+  if(LADDERS[state.pos] !== undefined){
+    const from = state.pos, to = LADDERS[state.pos];
+    showToast(`🪜 نردبان! از خانهٔ ${toFa(from)} به خانهٔ ${toFa(to)} بالا رفتی.`, 2400);
+    playTone(700,.1); setTimeout(()=>playTone(900,.1),110); setTimeout(()=>playTone(1200,.16),220);
+    await sleep(650);
+    state.pos = to;
+    placeToken();
+    updateStats();
+    await sleep(650);
+  }
+  else if(SNAKES[state.pos] !== undefined){
+    const from = state.pos, to = SNAKES[state.pos];
+    showToast(`🐍 مار! از خانهٔ ${toFa(from)} به خانهٔ ${toFa(to)} سقوط کردی.`, 2400);
+    playTone(400,.12,'sawtooth'); setTimeout(()=>playTone(260,.22,'sawtooth'),130);
+    await sleep(650);
+    state.pos = to;
+    placeToken();
+    updateStats();
+    await sleep(650);
+  }
+
+  updateStats();
+  if(state.pos >= 100){ winGame(); }
+}
+
+const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+async function rollDice(){
+  if(state.busy || state.finished) return;
+  state.busy = true;
+  rollBtn.disabled = true;
+
+  hintEl.textContent = 'تاس در حال چرخش است...';
+  diceEl.classList.add('rolling');
+
+  for(let i = 0; i < 14; i++){
+    diceEl.textContent = diceFaces[ri(0,5)];
+    playTone(300 + i*20, .03, 'square');
+    await sleep(65);
+  }
+
+  const d = ri(1,6);
+  diceEl.classList.remove('rolling');
+  diceEl.textContent = diceFaces[d-1];
+  playTone(760, .14);
+
+  hintEl.textContent = `تاس ${toFa(d)} آمد! حالا به سؤال پاسخ بده...`;
+  await sleep(420);
+
+  const q = makeQuestion();
+  const ok = await askQuestion(q);
+
+  if(ok){
+    state.correct++;
+    updateStats();
+    hintEl.textContent = `✅ پاسخ درست! ${toFa(d)} خانه جلو می‌روی...`;
+    await moveBy(d);
+  } else {
+    state.wrong++;
+    updateStats();
+    hintEl.textContent = '❌ این بار حرکت نمی‌کنی. دوباره تلاش کن!';
+    await sleep(600);
+  }
+
+  if(!state.finished){
+    hintEl.textContent = 'نوبت بعدی! دکمهٔ تاس را بزن. 🎲';
+  }
+
+  state.busy = false;
+  rollBtn.disabled = state.finished;
+}
+
+rollBtn.addEventListener('click', rollDice);
+
+function winGame(){
+  state.finished = true;
+  rollBtn.disabled = true;
+  const total = state.correct + state.wrong;
+  const pct = total ? Math.round((state.correct / total) * 100) : 0;
+  winText.textContent = `${state.name} عزیز، به خانهٔ ۱۰۰ رسیدی! 🎉`;
+  winStats.innerHTML = `
+    تعداد سؤال‌ها: <b>${toFa(total)}</b><br>
+    پاسخ درست: <b>${toFa(state.correct)}</b> ✅ &nbsp;|&nbsp;
+    پاسخ نادرست: <b>${toFa(state.wrong)}</b> ❌<br>
+    درصد موفقیت: <b>${toFa(pct)}٪</b>
+  `;
+  winModal.classList.add('show');
+  playTone(660,.12); setTimeout(()=>playTone(880,.12),140);
+  setTimeout(()=>playTone(1100,.12),280); setTimeout(()=>playTone(1320,.28),420);
+}
+
+let resizeTimer = null;
+function onResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { drawLines(); placeToken(); }, 120);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+</script>
+</body>
+</html>
